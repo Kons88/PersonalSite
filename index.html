@@ -377,13 +377,9 @@
 
 		<p>And this is a convex quadratic for &beta; with a gradient of 2<em>X</em><sup>T</sup>(<em>X</em>&beta; &minus; <em>y</em>) and a positive definite Hessian of 2<em>X</em><sup>T</sup><em>X</em> (for scaling reasons, the iterative methods divide these two by 2<em>n</em>, but the minimizer remains unchanged). Therefore there is a unique solution at the minimum and the only difference between the nine methods is how they approach the minimizer.</p>
 
-		<hr>
-
 		<h2>3. Solution Methods</h2>
 
 		<p>The first four methods below are closed-form, meaning that they arrive at the solution of &beta;&#770; exactly, while the next five are iterative methods, which start at a &beta; = 0 and hopefully converge to an optimal, unique solution.</p>
-
-		<hr>
 
 		<h3>3.1. Normal Equation</h3>
 
@@ -391,8 +387,37 @@
 
 		<p style="text-align: center;"><em>J</em>(&beta;) = ||<em>y</em> &minus; <em>X</em>&beta;||<sub>2</sub><sup>2</sup> = (<em>y</em> &minus; <em>X</em>&beta;)<sup>T</sup>(<em>y</em> &minus; <em>X</em>&beta;) = <em>y</em><sup>T</sup><em>y</em> &minus; 2&beta;<sup>T</sup><em>X</em><sup>T</sup><em>y</em> + &beta;<sup>T</sup><em>X</em><sup>T</sup><em>X</em>&beta;</p>
 		
+		<p>At its minimum, the gradient is equal to zero, and so:</p>
+
+		<p style="text-align: center;">&nabla;<sub>&beta;</sub><em>J</em>(&beta;) = 0 &rArr; &minus;2<em>X</em><sup>T</sup><em>y</em> + 2<em>X</em><sup>T</sup><em>X</em>&beta; = 0 &rArr; <em>X</em><sup>T</sup><em>X</em>&beta; = <em>X</em><sup>T</sup><em>y</em> &rArr; <span style="border: 1px solid currentColor; padding: 2px 6px;">&beta;&#770; = (<em>X</em><sup>T</sup><em>X</em>)<sup>&minus;1</sup><em>X</em><sup>T</sup><em>y</em></span></p>
+
+		<p>This result is possible because <em>X</em><sup>T</sup><em>X</em> is invertible, according to our assumptions above. It is known as &ldquo;normal&rdquo; because the residual vector is orthogonal (and so normal) to every column of <em>X</em>. This can be seen if we re-write the result above in the following manner: <em>X</em><sup>T</sup>(<em>y</em> &minus; <em>X</em>&beta;&#770;) = 0. As the inversion is quite costly, algorithms usually avoid it and instead solve <em>X</em><sup>T</sup><em>X</em>&beta; = <em>X</em><sup>T</sup><em>y</em> directly.</p>
+
+		<p>In general, this is the simplest solution to implement and interpret, as it has no hyperparameters, like iterative methods do. Having said that, the inverse can be a bit of a bother numerically speaking and especially if our data are ill-formed (if say, the columns are linearly dependent, which they aren&rsquo;t in our examples). Furthermore, if we have <em>k</em> = <em>p</em> + 1 number of columns and <em>n</em> number of rows in our design matrix, then <em>X</em><sup>T</sup><em>X</em> is a <em>k</em> &times; <em>k</em> matrix, whose entries are inner products of two columns which have length <em>n</em>. So in total we have got <em>k</em><sup>2</sup> entries with <em>n</em> operations each and thus, the computational cost rises to <em>O</em>(<em>nk</em><sup>2</sup>) in order to form <em>X</em><sup>T</sup><em>X</em> and <em>O</em>(<em>k</em><sup>3</sup>) to invert it and so, in total <em>O</em>(<em>nk</em><sup>2</sup> + <em>k</em><sup>3</sup>), which can get quite troublesome as <em>n</em> or <em>p</em> grows.</p>
+
+		<h3>3.2. Singular Value Decomposition (SVD)</h3>
+
+		<p>As an alternative to solving the Normal Equation, Singular Value Decomposition (SVD) is a mathematical technique which breaks (or decomposes) a matrix into a product of three matrices like so:</p>
+
+		<p style="text-align: center;"><em>X</em> = <em>U</em>&Sigma;<em>V</em><sup>T</sup></p>
+
+		<p>where:</p>
+
+		<ul>
+		  <li><em>U</em> is an <em>n</em> &times; <em>k</em> matrix with orthonormal columns, containing the left singular vectors.</li>
+		  <li>&Sigma; is a <em>k</em> &times; <em>k</em> diagonal matrix of ordered singular, non-negative values, meaning that:
+		    <br>&sigma;<sub>1</sub> &ge; &sigma;<sub>2</sub> &ge; &middot;&middot;&middot; &ge; &sigma;<sub><em>k</em></sub> &ge; 0.
+		  </li>
+		  <li><em>V</em> is a <em>k</em> &times; <em>k</em> orthogonal matrix, containing the right singular vectors.</li>
+		</ul>
+
+		<p>Why would one make such a separation? It is done to simplify a couple troubles cause mainly by the term <em>X</em><sup>T</sup><em>X</em>, which becomes especially troublesome when <em>X</em> is not full rank. Here, SVD provides a more numerically stable solution (generally resistant to say: rounding computational errors), while also handling rank deficiency more easily than the original method (because of the</p>
+
+		  
 
 
+
+		  
 		
       </div>
       <div class="modal-footer">
