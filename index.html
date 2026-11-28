@@ -515,7 +515,34 @@
 
 		<p>It does not depend on \(\beta\) and so the curvature of the objective function is going to be constant everywhere. Since (by design) we have a positive definite Hessian, it also means that the objective function has a unique global minimum. On every iteration the update is going to be like so:</p>
 
+		$$\beta^{(k+1)} = \beta^{(k)} - a\nabla_\beta J(\beta^{(k)}) = \beta^{(k)} - \frac{a}{n}X^T(X\beta^{(k)} - y)$$
 
+		<p>With a learning rate of \(2/\lambda_{\max} > a > 0\) (left-side boundary is used for stability, with \(\lambda_{\max}\) being the largest eigenvalue of \(\frac{1}{n}X^T X\)), which determines how fast our function converges (hopefully) to the minimum. There are so many ways to choose this value and it definitely matters as the &ldquo;correct&rdquo; \(a\) can be fast and efficient.</p>
+		
+		<p>This algorithm works in the following manner:</p>
+
+		<ol>
+		  <li>Choose initial values for the coefficients \(\beta^{(0)} = 0\), the learning rate \(a\) and a tolerance threshold (i.e. the point at which the algorithm will assume convergence and stop) \(\varepsilon\), as well as a maximum number of iterations, in case of a divergence.</li>
+		  <li>Calculate the predictions \(X\beta^{(k)}\).</li>
+		  <li>Calculate the (negative) residuals \(X\beta^{(k)} - y\).</li>
+		  <li>Compute the gradient \(\nabla_\beta J(\beta^{(k)})\).</li>
+		  <li>Update the coefficients by using \(\beta^{(k+1)} = \beta^{(k)} - a\nabla_\beta J(\beta^{(k)})\).</li>
+		  <li>Check for convergence \(\|\nabla_\beta J(\beta^{(k)})\|_2 / \|\nabla_\beta J(\beta^{(0)})\|_2 < \varepsilon\). If convergence is achieved then stop, otherwise increment \(k\) and go back to step 2.</li>
+		</ol>
+
+		<p>Despite this approach being fairly simple and stable, it is pretty sensitive to data scaling as well as the choice of the learning rate and since it uses the whole dataset at every iteration, it becomes quite wasteful in both speed and memory resources for very big datasets.</p>
+
+		</br>
+
+		<h3>3.6. Stochastic Gradient Descent</h3>
+
+		<p>Another iterative method is the Stochastic Gradient Descent (SGD). This one picks an observation at random (or a small number of them) and uses only that chosen point to calculate the gradient and then update its coefficients according to its algorithm. The objective function is of course the same as before:</p>
+
+		$$J(\beta) = \frac{1}{2n}\|y - X\beta\|_2^2 = \frac{1}{2n}(y - X\beta)^T(y - X\beta)$$
+
+		<p>So, at each single random sample \(i\), it shall be:</p>
+
+		$$J_i(\beta) = \frac{1}{2}(y_i - x_i^T \beta)^2$$
 
 
 
