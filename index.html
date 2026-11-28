@@ -631,7 +631,33 @@
 
 		<p>This method could fit any of the previous three at the cost of more hyperparameters and more usage of memory due to the new velocity vector. In general, choosing among these gradient descent variants comes down to balancing computational cost, gradient noise, and convergence speed and no method is perfect in and of itself.</p>
 
+		</br>
 
+		<h3>3.9. Coordinate Descent</h3>
+
+		<p>The last iterative method is the so called Coordinate Descent. What it does, is it minimizes the objective function one coefficient (so coordinate) at a time, as it holds all other coefficients constant, instead of updating all coefficients at once as the previous methods did. Here, our objective function will be the same as before:</p>
+
+		$$J(\beta) = \frac{1}{2n}\|y - X\beta\|_2^2 = \frac{1}{2n}(y - X\beta)^T(y - X\beta)$$
+
+		<p>In order to update a single coefficient \(\beta_j\) (with \(j \in \{0, \dots, p\}\), including the intercept), we isolate the \(j\)-th column of \(X\) (\(x_j\)), while treating all other coefficients as constants. So differentiating with respect to a single coefficient will be done like this:</p>
+
+		$$\frac{\partial J(\beta)}{\partial \beta_j} = \frac{1}{n}x_j^T(X\beta - y)$$
+
+		<p>Setting it to zero (while keeping the other coefficients fixed), we get our update:</p>
+
+		$$\beta_j \leftarrow \beta_j - \frac{x_j^T(X\beta - y)}{x_j^T x_j}$$
+
+		<p>In our example, \(x_j^T x_j &gt; 0\) so there are no columns that are all zeroes. The algorithm works like this:</p>
+
+		<ol>
+		  <li>Choose initial values for the coefficients \(\beta^{(0)} = 0\), a tolerance threshold \(\varepsilon\) and a maximum number of iterations.</li>
+		  <li>Choose an order for the coefficients (ordering by largest gradient magnitude for example, or even something random). In the benchmark, cyclic order of \(j = 0, \dots, p\) was applied.</li>
+		  <li>For every coefficient \(j\), calculate the optimal value while keeping all others fixed and update them by using \(\beta_j \leftarrow \beta_j - \frac{x_j^T(X\beta - y)}{x_j^T x_j}\).</li>
+		  <li>Do the same for the other coefficients till all have been optimized.</li>
+		  <li>Check for convergence and if it has been achieved, then stop, otherwise go back to step 2.</li>
+		</ol>
+
+		<p>While all other gradient-based methods above required a learning rate to function, for OLS, Coordinate Descent avoids the step-size problem because it&rsquo;s a 1D minimizer (it minimizes the objective function each coordinate at a time). It can however be problematic and slow when features in the design matrix are correlated, due to the fact that the conditioning of \(X^T X\) worsens. In our case, the objective function is convex, so Coordinate Descent should converge to the OLS solution.</p>
 
 
 		  
