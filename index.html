@@ -544,7 +544,34 @@
 
 		$$J_i(\beta) = \frac{1}{2}(y_i - x_i^T \beta)^2$$
 
+		<p>And thus, its gradient is going to have the following form:</p>
 
+		$$\nabla_\beta J_i(\beta) = x_i(x_i^T \beta - y_i)$$
+
+		<p>Having that result, the iterative update is going to look like this:</p>
+
+		$$\beta^{(k+1)} = \beta^{(k)} - a\nabla_\beta J_i(\beta^{(k)}) = \beta^{(k)} - ax_i(x_i^T \beta^{(k)} - y_i)$$
+
+		<p>And as it was with Batch Gradient Descent, here \(2/\Vert{}x_i\Vert{}^2 > a > 0\) is once again the learning rate. This is a crucial step as a wrong \(a\) could make the algorithm bounce forever or diverge rather than go towards a minimum. Having said that, let us see how the algorithm works:</p>
+
+		<ol>
+ 		  <li>Choose initial values for the coefficients \(\beta^{(0)} = 0\), the learning rate \(a\), a tolerance threshold \(\varepsilon\), a maximum number of iterations (for safety in case of divergence)..</li>
+ 		  <li>Randomly shuffle the observations in the dataset.</li>
+		  <li>Select one observation \(i\) at random (with replacement).</li>
+		  <li>Calculate the prediction \(x_i^T \beta^{(k)}\).</li>
+		  <li>Calculate the (negative) residual \(x_i^T \beta^{(k)} - y_i\).</li>
+		  <li>Compute the gradient using only the selected observation \(x_i(x_i^T \beta^{(k)} - y_i)\).</li>
+		  <li>Update the coefficients \(\beta^{(k+1)} = \beta^{(k)} - a\nabla_\beta J_i(\beta)\).</li>
+		  <li>Every 1,000 iterations evaluate the loss on the full data and stop once it has failed to improve by a relative tolerance level \(\varepsilon\) for three checks in a row.</li>
+		</ol>
+
+		<p>This is an extremely noisy method. Despite being very fast and memory-efficient (especially when compared to Batch Gradient Descent, which utilizes the entire dataset at every iteration), it practically dances around the minimum taking too many iterations to reach it. One solution could be to adapt a decreasing learning rate (make larger at the start and then gradually reduce it as it hopefully reaches a minimum), as we did here with a decreasing step of \(a_{iteration} = a/(1 + 0.001 \cdot iteration)\), with \(a = 0.5 / \overline{\Vert{}x_i\Vert{}^2}\) in order to prevent explosive jumps and oscillations before updating the coefficients.</p>
+
+		</br>
+
+		<h3>3.7. Mini-Batch Gradient Descent</h3>
+
+		<p>A third iterative method to get to OLS, is the Mini-Batch Gradient Descent. In this case, instead of either computing the gradient over the entire dataset all at once (like in the case of the Batch Gradient Descent) or over a single random observation (like we saw that Stochastic Gradient Descent does), it splits the dataset into smaller, random subsets, who are named &ldquo;mini-batches&rdquo; noted as \(B\) and have a size of \(b\) (who normally take values that are a power of two, such as 32, 64, etc., while obviously: \(1 \lt b \lt n\) . It calculates the gradient for one mini-batch at a time and then updates the coefficients after each of those batches. Its objective function remains the same, but for each mini-batch (\(B\)) it shall look like this:</p>
 
 		  
 		  
