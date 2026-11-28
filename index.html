@@ -573,6 +573,38 @@
 
 		<p>A third iterative method to get to OLS, is the Mini-Batch Gradient Descent. In this case, instead of either computing the gradient over the entire dataset all at once (like in the case of the Batch Gradient Descent) or over a single random observation (like we saw that Stochastic Gradient Descent does), it splits the dataset into smaller, random subsets, who are named &ldquo;mini-batches&rdquo; noted as \(B\) and have a size of \(b\) (who normally take values that are a power of two, such as 32, 64, etc., while obviously: \(1 \lt b \lt n\) . It calculates the gradient for one mini-batch at a time and then updates the coefficients after each of those batches. Its objective function remains the same, but for each mini-batch (\(B\)) it shall look like this:</p>
 
+		$$J_B(\beta) = \frac{1}{2b}\|y_B - X_B\beta\|_2^2 = \frac{1}{2b}(y_B - X_B\beta)^T(y_B - X_B\beta)$$
+
+		<p>Taking the gradient with respect to \(\beta\), gives us:</p>
+
+		$$\nabla_\beta J_B(\beta) = \frac{1}{b}X_B^T(X_B\beta - y_B)$$
+
+		<p>And thus, the update function is going to be:</p>
+
+		$$\beta^{(k+1)} = \beta^{(k)} - a\nabla_\beta J_B(\beta^{(k)}) = \beta^{(k)} - \frac{a}{b}X_B^T(X_B\beta^{(k)} - y_B)$$
+
+		<p>The Algorithm works in the following manner:</p>
+
+		<ol>
+		  <li>Choose initial values for the coefficients \(\beta^{(0)} = 0\), the learning rate \(a\), a tolerance threshold \(\varepsilon\), a maximum number of iterations (for safety in case of divergence), a maximum number of epochs, as well as the mini-batch size.</li>
+		  <li>Draw \(b\) row of indices at random and with replacement until a batch \(B\) has been formed.</li>
+		  <li>Select a mini-batch and calculate the predictions \(X_B\beta^{(k)}\).</li>
+		  <li>Calculate the (negative) residuals \(X_B\beta^{(k)} - y_B\).</li>
+		  <li>Compute the gradient \(\nabla_\beta J_B(\beta^{(k)})\).</li>
+		  <li>Update the coefficients \(\beta^{(k+1)} = \beta^{(k)} - a\nabla_\beta J_B(\beta^{(k)})\).</li>
+		  <li>After going through all the mini-batches, check for convergence. If it was reached, then stop, otherwise go back to step 2.</li>
+		</ol>
+
+		<p>The batch size offers flexibility (in this case batch size of 32 was chosen, which is drawn with replacement). For smaller values, this method behaves like SGD, while for larger ones it comes closer to BGD, thus, in essence, it is a compromise between those two methods. It&rsquo;s still moderately noisy, meaning that it can avoid local minima, but also that it can take its time to converge to a global minimum. However it is not as noisy when compared to SGD.</p>
+
+		</br>
+
+		<h3>3.8. Gradient Descent with Momentum</h3>
+
+		<p>Another iterative approach is the Gradient Descent with Momentum. Unlike the previously discussed Gradient Descent methods, it softens the oscillation between steep ravines of the loss function, by taking into account the direction of recent gradients. In essence it give memory to the method, by keeping a velocity vector which tells the procedure how fast or slow it can move. Its (scaled) objective function is the same as before:</p>
+
+
+		  
 		  
 		  
 		
