@@ -447,6 +447,47 @@
 
 		<p>where:</p> 
 
+		<ul>
+		  <li>\(Q\) is a \(n \times k\) matrix with orthonormal columns, and so: \(Q^T Q = I\).</li>
+		  <li>\(R\) is a \(k \times k\) upper triangular matrix, which means that all the elements below the diagonal are zero.</li>
+		</ul>
+
+		<p>Much like in the case of SVD, QR is formed so as to avoid the troublesome term of \(X^T X\), especially when the design matrix is ill-conditioned (since \(X^T X\) squares the condition number, and so small changes in the input, can double the loss of numerical precision). Its objective function has the following form:</p>
+
+		$$J(\beta) = \|y - QR\beta\|_2^2 = (y - QR\beta)^T(y - QR\beta)$$
+
+		<p>However \((AB)^T = B^T A^T\) and \(A^T A = I\), so:</p>
+
+		$$J(\beta) = (y - \beta^T R^T Q^T)(y - QR\beta) = y^T y - y^T QR\beta - \beta^T R^T Q^T y + \beta^T R^T Q^T QR\beta =$$
+		$$= y^T y - 2\beta^T R^T Q^T y + \beta^T R^T R\beta$$
+
+		<p>Thus, in order to find its minimum, we differentiate and equate the result to zero:</p>
+
+		$$\nabla_\beta J(\beta) = 0 \Rightarrow -2R^T Q^T y + 2R^T R\beta = 0 \Rightarrow R^T R\beta = R^T Q^T y \Rightarrow R\beta = Q^T y$$
+
+		<p>Here, \(R\) is invertible and so:</p>
+
+		$$\boxed{\hat{\beta} = R^{-1} Q^T y}$$
+
+		<p>In packages like LAPACK the inverse is never calculated, instead the previous equation \(R\beta = Q^T y\) is solved by back substitution.</p>
+
+		<p>In general, QR Decomposition is the middle point between the Normal Equation and SVD, where there is some numerical stability all the while having similar speed to SVD within our benchmark, but needing about twice as much memory. That being said, it is not as forgiving as SVD when \(X\) is not full rank.</p>
+
+		</br>
+
+		<h3>3.4. Cholesky Decomposition</h3>
+
+		<p>The last closed-form method, is the Cholesky Decomposition, but this time, instead of dividing the design matrix \(X\) into simpler components, it sort of re-forms the matrix \(X^T X\), which had previously caused the majority of problems with both SVD and QR and so they understandably tried to avoid using it. Cholesky Decomposition however does not shy away from it and alters it in the following manner:</p>
+
+		$$X^T X = LL^T$$
+
+		<p>where:</p>
+
+
+
+
+
+
 
 		  
 		  
