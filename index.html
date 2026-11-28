@@ -797,12 +797,38 @@
 
 		<p>As it showed, in practice Cholesky or the Normal Equation are best suited for large, well-conditioned problems, while QR is the robust trusty default method that one can rely on if all else fails, and SVD is the safe choice under severe ill-conditioning of the design matrix.</p>
 
-		  
+		<p>The iterative methods were of course slower on well-conditioned data. SGD or Mini-Batch GD are best utilized when one has memory constraints, and Momentum GD when an iterative method is needed for correlated features.</p>
 
-		  
-		  
-		  
-		
+		<p>Therefore each are suited for different problems and can perform better under special circumstances where others cannot. So for now there is no one method to rule them all.</p>
+
+		</br>
+
+		<h2>REFERENCES</h2>
+
+		<ul>
+		  <li>Anderson, E., et al. (1999). <em>LAPACK Users&rsquo; Guide</em> (3rd ed.). SIAM.</li>
+		  <li>Beno&icirc;t, [Commandant] (1924). Note sur une m&eacute;thode de r&eacute;solution des &eacute;quations normales provenant de l&rsquo;application de la m&eacute;thode des moindres carr&eacute;s &agrave; un syst&egrave;me d&rsquo;&eacute;quations lin&eacute;aires en nombre inf&eacute;rieur &agrave; celui des inconnues (Proc&eacute;d&eacute; du Commandant Cholesky). <em>Bulletin G&eacute;od&eacute;sique</em>, 2, 67&ndash;77.</li>
+		  <li>Bj&ouml;rck, &Aring;. (1996). <em>Numerical Methods for Least Squares Problems</em>. SIAM.</li>
+		  <li>Bottou, L., Curtis, F. E., &amp; Nocedal, J. (2018). Optimization methods for large-scale machine learning. <em>SIAM Review</em>, 60(2), 223&ndash;311.</li>
+		  <li>Demmel, J. W. (1997). <em>Applied Numerical Linear Algebra</em>. SIAM.</li>
+		  <li>Friedman, J., Hastie, T., H&ouml;fling, H., &amp; Tibshirani, R. (2007). Pathwise coordinate optimization. <em>The Annals of Applied Statistics</em>, 1(2), 302&ndash;332.</li>
+		  <li>Golub, G. H. (1965). Numerical methods for solving linear least squares problems. <em>Numerische Mathematik</em>, 7(3), 206&ndash;216.</li>
+		  <li>Golub, G., &amp; Kahan, W. (1965). Calculating the singular values and pseudo-inverse of a matrix. <em>SIAM Journal on Numerical Analysis, Series B</em>, 2(2), 205&ndash;224.</li>
+		  <li>Golub, G. H., &amp; Van Loan, C. F. (2013). <em>Matrix Computations</em> (4th ed.). Johns Hopkins University Press.</li>
+		  <li>Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The Elements of Statistical Learning</em> (2nd ed.). Springer.</li>
+		  <li>Higham, N. J. (2002). <em>Accuracy and Stability of Numerical Algorithms</em> (2nd ed.). SIAM.</li>
+		  <li>Householder, A. S. (1958). Unitary triangularization of a nonsymmetric matrix. <em>Journal of the ACM</em>, 5(4), 339&ndash;342.</li>
+		  <li>Needell, D., Srebro, N., &amp; Ward, R. (2016). Stochastic gradient descent, weighted sampling, and the randomized Kaczmarz algorithm. <em>Mathematical Programming</em>, 155(1&ndash;2), 549&ndash;573.</li>
+		  <li>Nocedal, J., &amp; Wright, S. J. (2006). <em>Numerical Optimization</em> (2nd ed.). Springer.</li>
+		  <li>Polyak, B. T. (1964). Some methods of speeding up the convergence of iteration methods. <em>USSR Computational Mathematics and Mathematical Physics</em>, 4(5), 1&ndash;17.</li>
+		  <li>Robbins, H., &amp; Monro, S. (1951). A stochastic approximation method. <em>The Annals of Mathematical Statistics</em>, 22(3), 400&ndash;407.</li>
+		  <li>Ruder, S. (2016). An overview of gradient descent optimization algorithms. <em>arXiv</em>:1609.04747.</li>
+		  <li>Seber, G. A. F., &amp; Lee, A. J. (2003). <em>Linear Regression Analysis</em> (2nd ed.). Wiley.</li>
+		  <li>Trefethen, L. N., &amp; Bau, D. (1997). <em>Numerical Linear Algebra</em>. SIAM.</li>
+		  <li>Virtanen, P., et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. <em>Nature Methods</em>, 17, 261&ndash;272.</li>
+		  <li>Wright, S. J. (2015). Coordinate descent algorithms. <em>Mathematical Programming</em>, 151(1), 3&ndash;34.</li>
+		</ul>
+
       </div>
       <div class="modal-footer">
         <a href="OLS.zip" download class="download-button">Download Code</a>
