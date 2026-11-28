@@ -483,7 +483,37 @@
 
 		<p>where:</p>
 
+		<ul>
+		  <li>\(L\) is a \(k \times k\) lower triangular matrix, which has its strictly positive diagonal elements while its upper triangular area contains zeros.</li>
+		</ul>
 
+		<p>In order to get to the minimum, we shall use the result of the Normal Equation which is already available above, thus:</p>
+
+		$$X^T X\beta = X^T y \Rightarrow LL^T \beta = X^T y$$
+
+		<p>Now, say that \(z = L^T \beta\), then: \(LL^T \beta = X^T y \Rightarrow Lz = X^T y\).</p>
+
+		<p>We solve this by forward substitution for a vector \(z\) and then solve \(z = L^T \beta\) by back substitution, thus avoiding the nasty inverse of \((X^T X)^{-1}\). For QR, we had that \(X^T X = R^T Q^T QR = R^T R\) and therefore, as one can also see, Cholesky is related to QR with \(L = R^T\) with the pre-supposition of \(R\) having a positive diagonal.</p>
+
+		<p>If \(X\) is rank deficient then \(X^T X\) is only positive semi-definite, and this procedure breaks down. In these cases, methods like SVD and QR are superior and there are pivoted alternatives to Cholesky as well.</p>
+
+		</br>
+
+		<h3>3.5. Batch Gradient Descent</h3>
+
+		<p>The first of the iterative methods will be the so called Batch Gradient Descent (BGD). A simple and deterministic algorithm which starts at an initial value \(\beta^{(0)}\) and goes to the minimum (hopefully, if it converges) according to wherever its gradient dictates. At every iteration, in order to compute the gradient, the whole dataset is used before updating the coefficients and hence its term, &ldquo;Batch&rdquo;. Its (scaled) objective function is the following:</p>
+
+		$$J(\beta) = \frac{1}{2n}\|y - X\beta\|_2^2 = \frac{1}{2n}(y - X\beta)^T(y - X\beta)$$
+
+		<p>The term \(1/2n\) is used for convenience when we differentiate and does not alter the results. We could do without it, however it is included because it aids the learning rate \(\alpha\) as with that scaling term, it becomes less dependent on dataset size. Therefore, the gradient of it is:</p>
+
+		$$\nabla_\beta J(\beta) = \frac{1}{n}X^T(X\beta - y)$$
+
+		<p>While its Hessian shall be:</p>
+
+		$$\nabla^2_\beta J(\beta) = \frac{1}{n}X^T X$$
+
+		<p>It does not depend on \(\beta\) and so the curvature of the objective function is going to be constant everywhere. Since (by design) we have a positive definite Hessian, it also means that the objective function has a unique global minimum. On every iteration the update is going to be like so:</p>
 
 
 
