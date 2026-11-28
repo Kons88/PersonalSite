@@ -659,7 +659,38 @@
 
 		<p>While all other gradient-based methods above required a learning rate to function, for OLS, Coordinate Descent avoids the step-size problem because it&rsquo;s a 1D minimizer (it minimizes the objective function each coordinate at a time). It can however be problematic and slow when features in the design matrix are correlated, due to the fact that the conditioning of \(X^T X\) worsens. In our case, the objective function is convex, so Coordinate Descent should converge to the OLS solution.</p>
 
+		</br>
 
+		<h2>4. Comparison of the Solvers</h2>
+
+		<p>In order to compare the nine solvers, the following three experiments were ran:</p>
+
+		<ol>
+		  <li>Well-conditioned design matrix with a fixed number of parameters \(p = 5\) for a differing number of observations \(n = \{100, 2000, 20000, 200000\}\).</li>
+		  <li>Well-conditioned design matrix with a fixed number of observations \(n = 5000\) for a differing number of parameters \(p = \{2, 10, 100, 300\}\).</li>
+		  <li>A design matrix with \(n = 5000\) and \(p = 20\) with the condition number \(\kappa(X) \in \{1, 10, 100, 1000\}\) which we could control, so that it could gradually become more and more collinear, the further \(\kappa(X) = \sigma_{\max}(X)/\sigma_{\min}(X)\) goes away from 1, increasing geometrically in singular values \(s\) (thus, away from being well-conditioned).</li>
+		</ol>
+
+		<p>And three measurements were taken:</p>
+
+		</br>
+
+		<h3>4.1. Accuracy</h3>
+
+		<p>For the sake of accuracy a coefficient error, which was relative to \(\hat{\beta}_{ref}\) that was taken from the SVD-based <code>lstsq</code> solution of NumPy. Its formula was:</p>
+
+		$$E = \frac{\|\hat{\beta} - \hat{\beta}_{ref}\|_2}{\|\hat{\beta}_{ref}\|_2}$$
+
+		<p>Thus in essence it&rsquo;s a distance from an OLS solution. Here are its measurements for our data as the conditions worsen:</p>
+
+		<figure class="chart-figure chart-figure--single">
+		  <a href="Accuracy.png" target="_blank" rel="noopener" title="Click to open full size">
+		    <img src="Accuracy.png"
+		         alt="Accuracy on well and ill-conditioned design matrices."
+		         class="chart-img chart-img--small">
+		  </a>
+		  <figcaption>Accuracy on well and ill-conditioned design matrices.</figcaption>
+		</figure>
 		  
 		  
 		  
