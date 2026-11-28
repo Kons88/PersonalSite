@@ -336,63 +336,226 @@
     </div>
   </div>
 
-  <div id="modal3" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal2-title">
+  <div id="modal3" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal3-title">
     <div class="modal-content">
       <button type="button" class="close" aria-label="Close">&times;</button>
-      <h2 class="modal-title" id="modal2-title">Computational Methods for Ordinary Least Squares</h2>
+      <h2 class="modal-title" id="modal3-title">What is the Fastest &amp; Cheapest Way to Calculate OLS?</h2>
       <div class="modal-body">
-        <hr style="margin-bottom: 0.5em;" />
-		<h2 style="margin-top: 0.5em;">Abstract</h2>
-        <p>In an attempt to find the fastest and most memory-efficient computational approach for Ordinary Least Squares (OLS), we run and compare nine solvers in total (four closed-form and five iterative) up against differently formed, synthetic, normally distributed datasets (which either hold the number of parameters fixed while increasing the number of observations, or vice versa). Among these methods, and on well-conditioned data, the Normal Equation and Cholesky solver were the best choices overall however, when tested on ill-conditioned matrices, methods like SVD, or QR decomposition shine through and lose far fewer digits in accuracy than other methods. Naturally, almost all iterative methods were slower, as expected for a full rank design matrix however since with SGD and Mini-Batch need only one row (or batch) at a time, they can handle data cannot fit in a computer’s memory. In conclusion there is no best method among them, but each method has its value in differing scenarios.</p>
-		<hr />
-		<hr />
+        <br />
+        <hr />
+        <h2>Abstract</h2>
+        <p>In an attempt to find the fastest and most memory-efficient computational approach for Ordinary Least Squares (OLS), nine solvers in total (four closed-form and five iterative) are run and compared on synthetic, normally distributed datasets, which either hold the number of parameters fixed while increasing the number of observations, or vice versa. On well-conditioned data, the Normal Equation and the Cholesky solver were the best choices overall. When tested on ill-conditioned matrices, however, methods like SVD and QR decomposition shine through and lose far fewer digits of accuracy than the others. As expected for a full-rank design matrix, almost all iterative methods were slower, but since SGD and Mini-Batch need only one row (or batch) at a time, they can handle data that cannot fit in a computer's memory. In conclusion, there is no single best method, but each has its value in differing scenarios.</p>
+        <hr />
+        <br />
 
-		<h2>1. Introduction</h2>
-		<p>When compared to other regressions, Linear Regression’s estimator has fairly simple (and not to mention, closed-form) equations for estimating its coefficients and although they all come to the same solution (when they do not diverge in iterative methods), some methods are better than others when they are put through a computer, especially when time and the cost of memory are of paramount significance. Here is a comparison of nine such solvers who estimate the parameters across varying datasets both in the number of observations, as well as features.</p>
+        <h2>1. Introduction</h2>
+        <p>Compared to other regressions, the Linear Regression estimator has fairly simple (and closed-form) equations for its coefficients. Although all methods arrive at the same solution (when the iterative ones do not diverge), some are better than others once they are run on a computer, especially when time and memory are of paramount importance. Here is a comparison of nine such solvers, which estimate the parameters across datasets that vary both in the number of observations and in the number of features.</p>
+        <br />
 
-		<h2>2. The Linear Regression Model</h2>
-		<p>All nine methods fit the same model, whose general form is the following:</p>
-		$$ y=X\beta+\epsilon $$
-		<p>where:</p>
-		<ul>
-		  <li><em>X</em> is the <em>n</em> &times; (<em>p</em> + 1) design matrix with the first column representing the intercept (thus it's full of ones).</li>
-  	      <li>&beta; is the coefficient vector.</li>
-  		  <li>&epsilon; is the vector of random error terms.</li>
-		</ul>
+        <h2>2. The Linear Regression Model</h2>
+        <p>All nine methods fit the same model:</p>
+        $$ y = X\beta + \varepsilon $$
+        <p>where:</p>
+        <ul>
+            <li>\(X\) is the \(n \times (p+1)\) design matrix, whose first column represents the intercept (and is therefore full of ones).</li>
+            <li>\(\beta\) is the coefficient vector.</li>
+            <li>\(\varepsilon\) is the vector of random error terms.</li>
+        </ul>
+        <p>The assumptions made are:</p>
+        <ol type="a">
+            <li>\(X\) has full column rank, so \(X^TX\) is invertible and positive definite, making \(\widehat{\beta}\) unique.</li>
+            <li>Exogeneity: \(E[\varepsilon \mid X] = 0\), so \(\widehat{\beta}\) is unbiased.</li>
+            <li>\(Var(\varepsilon) = \sigma^2 I\): the errors are uncorrelated and homoscedastic.</li>
+            <li>The errors are normally distributed, \(\varepsilon \sim N(0, \sigma^2 I)\), and so is \(\widehat{\beta}\) (though for large datasets this assumption matters less than the others).</li>
+        </ol>
+        <p>What we want is the coefficient vector that minimizes the sum of squared residuals:</p>
+        $$ \widehat{\beta} = \arg\min_{\beta} \lVert y - X\beta \rVert_2^2 $$
+        <p>This is a convex quadratic in \(\beta\), with gradient \(2X^T(X\beta - y)\) and a positive definite Hessian \(2X^TX\) (for scaling reasons the iterative methods divide both by \(2n\), but the minimizer remains unchanged). The solution is therefore unique, and the only difference between the nine methods is how they approach the minimizer.</p>
+        <br />
 
-		<p>Some assumptions which we make, are that:</p>
+        <h2>3. Solution Methods</h2>
+        <p>The first four methods are closed-form, meaning they arrive at \(\widehat{\beta}\) exactly. The next five are iterative: they start at \(\beta = 0\) and, hopefully, converge to the unique optimum.</p>
 
-		<ol type="a">
-		  <li><em>X</em> has full column rank, meaning that no column of <em>X</em> is an exact linear combination of other columns and therefore <em>X</em><sup>T</sup><em>X</em> can be inverted and is positive definite, making &beta;&#770; unique.</li>
-		  <li>When talking about exogeneity, <em>E</em>[&epsilon; | <em>X</em>] = 0, which means that nothing left out of the model is systematically related to the features which are included, and so, &beta;&#770; is unbiased.</li>
-		  <li>Var(&epsilon;) = &sigma;<sup>2</sup><em>I</em>, which means that there is no correlation between errors, but also that the variance between them is the same for every observation (so they are homoscedastic).</li>
-		  <li>Errors are normally distributed, so &epsilon; ~ <em>N</em>(0, &sigma;<sup>2</sup><em>I</em>), which means that &beta;&#770; is also normal (though for large enough datasets it means less than the other assumptions).</li>
-		</ol>
+        <h3>3.1 Normal Equation</h3>
+        <p>Setting the gradient of \(J(\beta) = \lVert y - X\beta \rVert_2^2\) to zero gives:</p>
+        $$ \nabla_\beta J(\beta) = -2X^Ty + 2X^TX\beta = 0 \;\Longrightarrow\; \widehat{\beta} = (X^TX)^{-1}X^Ty $$
+        <p>It is called "normal" because the residual vector is orthogonal (normal) to every column of \(X\): \(X^T(y - X\widehat{\beta}) = 0\). Since inversion is costly, algorithms usually solve \(X^TX\beta = X^Ty\) directly. With \(k = p+1\) columns, the cost is \(O(nk^2)\) to form \(X^TX\) and \(O(k^3)\) to solve the system, so \(O(nk^2 + k^3)\) in total. It is the simplest method to implement and has no hyperparameters, but it can be numerically troublesome when the data are ill-conditioned.</p>
 
-		<p>Generally what we want to find is the coefficient vector of &beta; which shall minimize the sum of squared residuals, or in other words:</p>
+        <h3>3.2 Singular Value Decomposition (SVD)</h3>
+        <p>SVD decomposes the design matrix into three matrices:</p>
+        $$ X = U\Sigma V^T $$
+        <p>where \(U\) is an \(n \times k\) matrix with orthonormal columns, \(\Sigma\) is a \(k \times k\) diagonal matrix of ordered non-negative singular values \(\sigma_1 \geq \dots \geq \sigma_k \geq 0\), and \(V\) is a \(k \times k\) orthogonal matrix. Repeating the minimization with this factorization (and using the orthogonality of \(U\) and \(V\)) gives:</p>
+        $$ \widehat{\beta} = V\Sigma^{+}U^Ty $$
+        <p>SVD avoids forming \(X^TX\), which makes it numerically stable and able to handle rank deficiency through the pseudo-inverse \(\Sigma^{+}\). Its complexity is of the same order as the Normal Equation, but with a larger constant, and it is expensive in RAM since three matrices are stored. On well-conditioned data it is an unnecessarily expensive choice.</p>
 
-		<p style="text-align: center;">&beta;&#770; = arg min<sub>&beta;</sub> ||<em>y</em> &minus; <em>X</em>&beta;||<sub>2</sub><sup>2</sup></p>
+        <h3>3.3 QR Decomposition</h3>
+        <p>QR separates the design matrix into an orthonormal matrix \(Q\) (\(n \times k\), with \(Q^TQ = I\)) and an upper triangular matrix \(R\) (\(k \times k\)):</p>
+        $$ X = QR \;\Longrightarrow\; R\beta = Q^Ty \;\Longrightarrow\; \widehat{\beta} = R^{-1}Q^Ty $$
+        <p>It avoids the troublesome \(X^TX\), which squares the condition number and can therefore double the loss of numerical precision. In practice (e.g. LAPACK) the inverse is never computed; \(R\beta = Q^Ty\) is solved by back substitution. QR sits between the Normal Equation and SVD: it is numerically stable and has a similar speed to SVD in this benchmark, but needs about twice as much memory, and it is not as forgiving as SVD when \(X\) is not full rank.</p>
 
-		<p>And this is a convex quadratic for &beta; with a gradient of 2<em>X</em><sup>T</sup>(<em>X</em>&beta; &minus; <em>y</em>) and a positive definite Hessian of 2<em>X</em><sup>T</sup><em>X</em> (for scaling reasons, the iterative methods divide these two by 2<em>n</em>, but the minimizer remains unchanged). Therefore there is a unique solution at the minimum and the only difference between the nine methods is how they approach the minimizer.</p>
+        <h3>3.4 Cholesky Decomposition</h3>
+        <p>Instead of factorizing \(X\), Cholesky factorizes \(X^TX\) directly:</p>
+        $$ X^TX = LL^T $$
+        <p>where \(L\) is a lower triangular matrix with strictly positive diagonal elements. Substituting into the Normal Equation gives \(LL^T\beta = X^Ty\). Letting \(z = L^T\beta\), we solve \(Lz = X^Ty\) by forward substitution and then \(L^T\beta = z\) by back substitution, which avoids the inverse altogether. Cholesky is related to QR, since \(X^TX = R^TR\) and therefore \(L = R^T\) (assuming \(R\) has a positive diagonal). If \(X\) is rank deficient, \(X^TX\) is only positive semi-definite and the procedure breaks down; SVD and QR are superior there, and pivoted variants of Cholesky also exist.</p>
 
-		<hr>
+        <h3>3.5 Batch Gradient Descent</h3>
+        <p>Batch Gradient Descent (BGD) is a simple, deterministic algorithm. At every iteration the whole dataset is used to compute the gradient before the coefficients are updated. Its scaled objective, gradient and Hessian are:</p>
+        $$ J(\beta) = \frac{1}{2n}\lVert y - X\beta \rVert_2^2, \qquad \nabla_\beta J(\beta) = \frac{1}{n}X^T(X\beta - y), \qquad \nabla^2_\beta J(\beta) = \frac{1}{n}X^TX $$
+        <p>The Hessian does not depend on \(\beta\), so the curvature is constant everywhere, and being positive definite it guarantees a unique global minimum. The update is:</p>
+        $$ \beta^{(k+1)} = \beta^{(k)} - \frac{a}{n}X^T\left(X\beta^{(k)} - y\right) $$
+        <p>with learning rate \(0 < a < 2/\lambda_{\max}\), where \(\lambda_{\max}\) is the largest eigenvalue of \(\frac{1}{n}X^TX\). The algorithm works as follows:</p>
+        <ol>
+            <li>Choose \(\beta^{(0)} = 0\), the learning rate \(a\), a tolerance \(\varepsilon\) and a maximum number of iterations.</li>
+            <li>Calculate the predictions \(X\beta^{(k)}\) and the residuals \(X\beta^{(k)} - y\).</li>
+            <li>Compute the gradient \(\nabla_\beta J(\beta^{(k)})\).</li>
+            <li>Update the coefficients: \(\beta^{(k+1)} = \beta^{(k)} - a\nabla_\beta J(\beta^{(k)})\).</li>
+            <li>Check convergence: \(\lVert \nabla_\beta J(\beta^{(k)}) \rVert_2 / \lVert \nabla_\beta J(\beta^{(0)}) \rVert_2 < \varepsilon\). If so, stop; otherwise go back to step 2.</li>
+        </ol>
+        <p>It is fairly simple and stable, but sensitive to data scaling and to the choice of learning rate, and wasteful in time and memory on very large datasets.</p>
 
-		<h2>3. Solution Methods</h2>
+        <h3>3.6 Stochastic Gradient Descent</h3>
+        <p>Stochastic Gradient Descent (SGD) picks one observation \(i\) at random and uses only that point for the gradient and the update:</p>
+        $$ J_i(\beta) = \frac{1}{2}\left(y_i - x_i^T\beta\right)^2, \qquad \beta^{(k+1)} = \beta^{(k)} - a\,x_i\left(x_i^T\beta^{(k)} - y_i\right) $$
+        <p>with \(0 < a < 2/\lVert x_i \rVert^2\). The algorithm is:</p>
+        <ol>
+            <li>Choose \(\beta^{(0)} = 0\), the learning rate, a tolerance \(\varepsilon\) and a maximum number of iterations.</li>
+            <li>Select an observation \(i\) at random (with replacement).</li>
+            <li>Compute the gradient from that observation only, \(x_i(x_i^T\beta^{(k)} - y_i)\), and update the coefficients.</li>
+            <li>Every 1,000 iterations, evaluate the loss on the full data, and stop once it has failed to improve by a relative tolerance \(\varepsilon\) for three checks in a row.</li>
+        </ol>
+        <p>SGD is extremely noisy: very fast and memory-efficient per step, but it dances around the minimum and needs many iterations to settle. Here a decreasing learning rate was used, \(a_{iteration} = a/(1 + 0.001 \cdot iteration)\) with \(a = 0.5 / \overline{\lVert x_i \rVert^2}\), to prevent explosive jumps and oscillations.</p>
 
-		<p>The first four methods below are closed-form, meaning that they arrive at the solution of &beta;&#770; exactly, while the next five are iterative methods, which start at a &beta; = 0 and hopefully converge to an optimal, unique solution.</p>
+        <h3>3.7 Mini-Batch Gradient Descent</h3>
+        <p>Mini-Batch Gradient Descent computes the gradient over a random subset (mini-batch) \(B\) of size \(b\), with \(1 < b < n\) (usually a power of two):</p>
+        $$ J_B(\beta) = \frac{1}{2b}\lVert y_B - X_B\beta \rVert_2^2, \qquad \beta^{(k+1)} = \beta^{(k)} - \frac{a}{b}X_B^T\left(X_B\beta^{(k)} - y_B\right) $$
+        <p>The algorithm draws a mini-batch (with replacement), computes the predictions, residuals and gradient for that batch, updates the coefficients, and checks for convergence after going through all the mini-batches. A batch size of 32 was used here. For smaller \(b\) the method behaves like SGD, and for larger \(b\) it comes closer to BGD, so it is a compromise between the two: moderately noisy, but less so than SGD.</p>
 
-		<hr>
+        <h3>3.8 Gradient Descent with Momentum</h3>
+        <p>Momentum softens the oscillations across steep ravines of the loss function by keeping a velocity vector, which gives the method a memory of recent gradients. With momentum coefficient \(\gamma \in [0, 1)\):</p>
+        $$ v^{(k+1)} = \gamma v^{(k)} + \frac{a}{n}X^T\left(X\beta^{(k)} - y\right), \qquad \beta^{(k+1)} = \beta^{(k)} - v^{(k+1)} $$
+        <p>with \(0 < a < 2(1+\gamma)/\lambda_{\max}\). If \(\gamma = 0\), it reverts to plain Gradient Descent. Starting from \(\beta^{(0)} = 0\) and \(v^{(0)} = 0\), each iteration computes the gradient, updates the velocity, then the coefficients, and stops once convergence or the maximum number of iterations is reached. The cost is an extra hyperparameter and the memory for the velocity vector.</p>
 
-		<h3>3.1. Normal Equation</h3>
+        <h3>3.9 Coordinate Descent</h3>
+        <p>Coordinate Descent minimizes the objective one coefficient at a time, holding all the others constant. Setting \(\partial J / \partial \beta_j = \frac{1}{n}x_j^T(X\beta - y)\) to zero gives the update:</p>
+        $$ \beta_j \longleftarrow \beta_j - \frac{x_j^T(X\beta - y)}{x_j^Tx_j} $$
+        <p>Here \(x_j^Tx_j > 0\), as no column is all zeroes. In the benchmark the coefficients were updated in cyclic order \(j = 0, \dots, p\), and after each full sweep convergence was checked. Because it is a 1D minimizer, it avoids the step-size problem of the other gradient-based methods. It can, however, be slow when features are correlated, since the conditioning of \(X^TX\) worsens. The objective is convex, so it should converge to the OLS solution.</p>
+        <br />
 
-		<p>As it was stated above, in order to find the optimal solution, we need to minimize the following objective function:</p>
+        <h2>4. Comparison of the Solvers</h2>
+        <p>To compare the nine solvers, three experiments were run:</p>
+        <ol>
+            <li>A well-conditioned design matrix with fixed \(p = 5\) and a varying number of observations \(n \in \{100,\, 2000,\, 20000,\, 200000\}\).</li>
+            <li>A well-conditioned design matrix with fixed \(n = 5000\) and a varying number of parameters \(p \in \{2,\, 10,\, 100,\, 300\}\).</li>
+            <li>A design matrix with \(n = 5000\) and \(p = 20\), where the condition number \(\kappa(X) = \sigma_{\max}(X)/\sigma_{\min}(X) \in \{1,\, 10,\, 100,\, 1000\}\) was controlled (singular values increasing geometrically), so that the matrix became more and more collinear.</li>
+        </ol>
+        <p>Three measurements were taken: accuracy, speed and memory.</p>
 
-		<p style="text-align: center;"><em>J</em>(&beta;) = ||<em>y</em> &minus; <em>X</em>&beta;||<sub>2</sub><sup>2</sup> = (<em>y</em> &minus; <em>X</em>&beta;)<sup>T</sup>(<em>y</em> &minus; <em>X</em>&beta;) = <em>y</em><sup>T</sup><em>y</em> &minus; 2&beta;<sup>T</sup><em>X</em><sup>T</sup><em>y</em> + &beta;<sup>T</sup><em>X</em><sup>T</sup><em>X</em>&beta;</p>
-		
-		  
+        <h3>4.1 Accuracy</h3>
+        <p>Accuracy is the relative coefficient error against a reference solution \(\widehat{\beta}_{ref}\), taken from NumPy's SVD-based <code>lstsq</code>:</p>
+        $$ E = \frac{\lVert \widehat{\beta} - \widehat{\beta}_{ref} \rVert_2}{\lVert \widehat{\beta}_{ref} \rVert_2} $$
+        <figure class="chart-figure chart-figure--single">
+          <a href="OLS_Accuracy.png" target="_blank" rel="noopener" title="Click to open full size">
+            <img src="OLS_Accuracy.png" alt="Relative coefficient error of the nine solvers as the condition number grows" class="chart-img">
+          </a>
+          <figcaption>Relative coefficient error as the condition number increases.</figcaption>
+        </figure>
+        <p><u><i>What can be observed from the chart above?</i></u></p>
+        <ul>
+            <li>Batch Gradient Descent and Coordinate Descent did not converge. As the design matrix became more collinear, they struggled to reach an accurate solution and eventually hit the maximum number of iterations.</li>
+            <li>QR and SVD performed the best, keeping accuracy as well as they could.</li>
+            <li>The Normal Equation and Cholesky started off nicely, but their results deteriorated as conditions worsened.</li>
+            <li>Momentum Gradient Descent stayed at approximately the same level of accuracy no matter how ill-conditioned the matrix got.</li>
+        </ul>
+
+        <h3>4.2 Speed</h3>
+        <p>Speed is the median of three runs, taken after a warm-up run to remove start-up effects.</p>
+        <div class="chart-row">
+          <figure class="chart-figure">
+            <a href="OLS_Runtime_n.png" target="_blank" rel="noopener" title="Click to open full size">
+              <img src="OLS_Runtime_n.png" alt="Runtime of the nine solvers for a growing number of observations" class="chart-img">
+            </a>
+            <figcaption>Runtime vs. number of observations (\(p = 5\)).</figcaption>
+          </figure>
+          <figure class="chart-figure">
+            <a href="OLS_Runtime_p.png" target="_blank" rel="noopener" title="Click to open full size">
+              <img src="OLS_Runtime_p.png" alt="Runtime of the nine solvers for a growing number of parameters" class="chart-img">
+            </a>
+            <figcaption>Runtime vs. number of parameters (\(n = 5000\)).</figcaption>
+          </figure>
+        </div>
+        <figure class="chart-figure chart-figure--single">
+          <a href="OLS_Runtime_cond.png" target="_blank" rel="noopener" title="Click to open full size">
+            <img src="OLS_Runtime_cond.png" alt="Runtime of the nine solvers as the condition number grows" class="chart-img chart-img--small">
+          </a>
+          <figcaption>Runtime vs. condition number (\(n = 5000,\ p = 20\)).</figcaption>
+        </figure>
+        <p><u><i>What can be gathered from these charts?</i></u></p>
+        <ul>
+            <li>All closed-form solvers are insensitive to the condition number and stay fast on ill-conditioned matrices.</li>
+            <li>The Normal Equation and Cholesky were the two fastest procedures on both well- and ill-conditioned matrices, however the number of observations grew.</li>
+            <li>On well-conditioned data, SVD and QR were \(8\times\) and \(13\times\) slower at \(n = 200000\), and around \(11\times\) slower at \(p = 300\), than the previous two.</li>
+            <li>Naturally, all iterative methods were slower than the closed-form solvers on well-conditioned data. However, as either \(n\) or \(p\) grew geometrically, Batch GD, Momentum GD and Coordinate Descent at times surpassed QR and SVD in speed.</li>
+            <li>On ill-conditioned matrices the iterative methods struggled to converge within the iteration limit and therefore took more time to reach any result (if they did not diverge).</li>
+        </ul>
+
+        <h3>4.3 Memory</h3>
+        <p>Memory was measured with <code>tracemalloc</code> as the peak additional allocation on top of the design matrix \(X\) during one run.</p>
+        <div class="chart-row">
+          <figure class="chart-figure">
+            <a href="OLS_Memory_n.png" target="_blank" rel="noopener" title="Click to open full size">
+              <img src="OLS_Memory_n.png" alt="Peak additional memory of the nine solvers for a growing number of observations" class="chart-img">
+            </a>
+            <figcaption>Peak memory vs. number of observations.</figcaption>
+          </figure>
+          <figure class="chart-figure">
+            <a href="OLS_Memory_p.png" target="_blank" rel="noopener" title="Click to open full size">
+              <img src="OLS_Memory_p.png" alt="Peak additional memory of the nine solvers for a growing number of parameters" class="chart-img">
+            </a>
+            <figcaption>Peak memory vs. number of parameters.</figcaption>
+          </figure>
+        </div>
+        <p><u><i>What can be seen from this run?</i></u></p>
+        <ul>
+            <li>Cholesky and the Normal Equation need very little memory initially, but their consumption increases significantly as the number of parameters grows.</li>
+            <li>SVD, Batch GD and Momentum GD end up consuming around 12 MB as the matrix grows, either in observations or in parameters.</li>
+            <li>QR Decomposition goes off the charts as the matrix becomes bigger.</li>
+            <li>Stochastic Gradient Descent shows almost constant memory consumption.</li>
+            <li>Coordinate Descent and Mini-Batch Gradient Descent maintain relatively low memory consumption, even as the number of parameters increases.</li>
+        </ul>
+        <br />
+
+        <h2>5. Conclusion</h2>
+        <p>This experiment demonstrates that the fastest, the most accurate and the most reliable algorithm are not necessarily the same algorithm.</p>
+        <p>In practice, Cholesky or the Normal Equation are best suited to large, well-conditioned problems, QR is the robust, trusty default to rely on if all else fails, and SVD is the safe choice under severe ill-conditioning of the design matrix.</p>
+        <p>The iterative methods were of course slower on well-conditioned data. SGD or Mini-Batch GD are best used when there are memory constraints, and Momentum GD when an iterative method is needed for correlated features.</p>
+        <p>Each method is therefore suited to different problems and can perform better under special circumstances where the others cannot. For now, there is no one method to rule them all.</p>
+        <br />
+
+        <h2>References</h2>
+        <p>Anderson, E., et al. (1999). <em>LAPACK Users' Guide</em> (3rd ed.). SIAM.</p>
+        <p>Benoît, [Commandant] (1924). Note sur une méthode de résolution des équations normales provenant de l'application de la méthode des moindres carrés à un système d'équations linéaires en nombre inférieur à celui des inconnues (Procédé du Commandant Cholesky). <em>Bulletin Géodésique</em>, 2, 67–77.</p>
+        <p>Björck, Å. (1996). <em>Numerical Methods for Least Squares Problems</em>. SIAM.</p>
+        <p>Bottou, L., Curtis, F. E., &amp; Nocedal, J. (2018). Optimization methods for large-scale machine learning. <em>SIAM Review</em>, 60(2), 223–311.</p>
+        <p>Demmel, J. W. (1997). <em>Applied Numerical Linear Algebra</em>. SIAM.</p>
+        <p>Friedman, J., Hastie, T., Höfling, H., &amp; Tibshirani, R. (2007). Pathwise coordinate optimization. <em>The Annals of Applied Statistics</em>, 1(2), 302–332.</p>
+        <p>Golub, G. H. (1965). Numerical methods for solving linear least squares problems. <em>Numerische Mathematik</em>, 7(3), 206–216.</p>
+        <p>Golub, G., &amp; Kahan, W. (1965). Calculating the singular values and pseudo-inverse of a matrix. <em>SIAM Journal on Numerical Analysis, Series B</em>, 2(2), 205–224.</p>
+        <p>Golub, G. H., &amp; Van Loan, C. F. (2013). <em>Matrix Computations</em> (4th ed.). Johns Hopkins University Press.</p>
+        <p>Hastie, T., Tibshirani, R., &amp; Friedman, J. (2009). <em>The Elements of Statistical Learning</em> (2nd ed.). Springer.</p>
+        <p>Higham, N. J. (2002). <em>Accuracy and Stability of Numerical Algorithms</em> (2nd ed.). SIAM.</p>
+        <p>Householder, A. S. (1958). Unitary triangularization of a nonsymmetric matrix. <em>Journal of the ACM</em>, 5(4), 339–342.</p>
+        <p>Needell, D., Srebro, N., &amp; Ward, R. (2016). Stochastic gradient descent, weighted sampling, and the randomized Kaczmarz algorithm. <em>Mathematical Programming</em>, 155(1–2), 549–573.</p>
+        <p>Nocedal, J., &amp; Wright, S. J. (2006). <em>Numerical Optimization</em> (2nd ed.). Springer.</p>
+        <p>Polyak, B. T. (1964). Some methods of speeding up the convergence of iteration methods. <em>USSR Computational Mathematics and Mathematical Physics</em>, 4(5), 1–17.</p>
+        <p>Robbins, H., &amp; Monro, S. (1951). A stochastic approximation method. <em>The Annals of Mathematical Statistics</em>, 22(3), 400–407.</p>
+        <p>Ruder, S. (2016). An overview of gradient descent optimization algorithms. <em>arXiv:1609.04747</em>.</p>
+        <p>Seber, G. A. F., &amp; Lee, A. J. (2003). <em>Linear Regression Analysis</em> (2nd ed.). Wiley.</p>
+        <p>Trefethen, L. N., &amp; Bau, D. (1997). <em>Numerical Linear Algebra</em>. SIAM.</p>
+        <p>Virtanen, P., et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. <em>Nature Methods</em>, 17, 261–272.</p>
+        <p>Wright, S. J. (2015). Coordinate descent algorithms. <em>Mathematical Programming</em>, 151(1), 3–34.</p>
       </div>
       <div class="modal-footer">
-        <a href="web_scraping.zip" download class="download-button">Download Code</a>
+        <a href="OLS_Solvers.zip" download class="download-button">Download Code</a>
       </div>
     </div>
   </div>
