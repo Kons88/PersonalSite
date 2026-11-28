@@ -691,6 +691,58 @@
 		  </a>
 		  <figcaption>Accuracy on well and ill-conditioned design matrices.</figcaption>
 		</figure>
+
+		<p>What can be observed from the chart above?</p>
+
+		<ul>
+		  <li>Batch Gradient Descent as well as Coordinate Descent did not converge. As the design matrix became more and more collinear, they struggled to get to an accurate solution and eventually reached the maximum number of iterations.</li>
+		  <li>QR and SVD Decompositions performed the best out of all, keeping accuracy as best as they could.</li>
+		  <li>Normal Equation and Cholesky started off nicely, but as conditions worsened, so did their results.</li>
+		  <li>Momentum Gradient Descent stayed approximately at the same level of accuracy no matter how ill-conditioned the matrix got.</li>
+		</ul>
+
+		</br>
+
+		<h3>4.2. Speed</h3>
+
+		<p>Speed was a median of three separate runs, after a first warm-up run just to get rid of anything that could interfere or slow down a procedure during a sudden startup. This is what our experiments yielded:</p>
+
+		<!-- Two charts side by side -->
+		<div class="chart-row">
+
+		  <figure class="chart-figure">
+		    <a href="Runtime_n.png" target="_blank" rel="noopener" title="Click to open full size">
+		      <img src="Runtime_vs_Dataset_Size.png"
+		           alt="Log-log line chart of runtime in seconds versus number of samples n for p = 5 features across the nine solvers"
+		           class="chart-img">
+		    </a>
+		    <figcaption>Runtime vs. Dataset Size (For \(p = 5\) features).</figcaption>
+		  </figure>
+
+		  <figure class="chart-figure">
+		    <a href="Runtime_p.png" target="_blank" rel="noopener" title="Click to open full size">
+		      <img src="Runtime_vs_Number_of_Features.png"
+		           alt="Log-log line chart of runtime in seconds versus number of features p for n = 5,000 observations across the nine solvers"
+		           class="chart-img">
+		    </a>
+		    <figcaption>Runtime vs. Number of Features (For \(n = 5,000\) observations).</figcaption>
+		  </figure>
+
+		</div>
+
+		<!-- Third chart centered below -->
+		<figure class="chart-figure chart-figure--single">
+		  <a href="Runtime_ill.png" target="_blank" rel="noopener" title="Click to open full size">
+		    <img src="Runtime_vs_conditioning.png"
+		         alt="Log-log line chart of runtime in seconds versus condition number of the design matrix across the nine solvers"
+		         class="chart-img chart-img--small">
+		  </a>
+		  <figcaption>Runtime vs. conditioning.</figcaption>
+		</figure>
+
+
+
+
 		  
 		  
 		  
