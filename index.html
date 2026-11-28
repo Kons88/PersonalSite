@@ -385,9 +385,36 @@
 
 		<p>As it was stated above, in order to find the optimal solution, we need to minimize the following objective function:</p>
 
+		$$J(\beta) = \|y - X\beta\|_2^2 = (y - X\beta)^T(y - X\beta) = y^T y - 2\beta^T X^T y + \beta^T X^T X\beta$$
+
+		<p>At its minimum, the gradient is equal to zero, and so:</p>
+
+		$$\nabla_\beta J(\beta) = 0 \Rightarrow -2X^T y + 2X^T X\beta = 0 \Rightarrow X^T X\beta = X^T y \Rightarrow \boxed{\hat{\beta} = (X^T X)^{-1} X^T y}$$
+
+		<p>This result is possible because \(X^T X\) is invertible, according to our assumptions above. It is known as &ldquo;normal&rdquo; because the residual vector is orthogonal (and so normal) to every column of \(X\). This can be seen if we re-write the result above in the following manner: \(X^T(y - X\hat{\beta}) = 0\). As the inversion is quite costly, algorithms usually avoid it and instead solve \(X^T X\beta = X^T y\) directly.</p>
+
+		<p>In general, this is the simplest solution to implement and interpret, as it has no hyperparameters, like iterative methods do. Having said that, the inverse can be a bit of a bother numerically speaking and especially if our data are ill-formed (if say, the columns are linearly dependent, which they aren&rsquo;t in our examples). Furthermore, if we have \(k = p + 1\) number of columns and \(n\) number of rows in our design matrix, then \(X^T X\) is a \(k \times k\) matrix, whose entries are inner products of two columns which have length \(n\). So in total we have got \(k^2\) entries with \(n\) operations each and thus, the computational cost rises to \(O(nk^2)\) in order to form \(X^T X\) and \(O(k^3)\) to invert it and so, in total \(O(nk^2 + k^3)\), which can get quite troublesome as \(n\) or \(p\) grows.</p>
+
+		<h3>3.2. Singular Value Decomposition (SVD)</h3>
+
+		<p>As an alternative to solving the Normal Equation, Singular Value Decomposition (SVD) is a mathematical technique which breaks (or decomposes) a matrix into a product of three matrices like so:</p>
+
+		$$X = U\Sigma V^T$$
+
+		<p>where:</p>
+
+		<ul>
+		  <li>\(U\) is an \(n \times k\) matrix with orthonormal columns, containing the left singular vectors.</li>
+		  <li>\(\Sigma\) is a \(k \times k\) diagonal matrix of ordered singular, non-negative values, meaning that:<br>\(\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_k \ge 0\).</li>
+		  <li>\(V\) is a \(k \times k\) orthogonal matrix, containing the right singular vectors.</li>
+		</ul>
+
+		<p>Why would one make such a separation? It is done to simplify a couple troubles cause mainly by the term \(X^T X\), which becomes especially troublesome when \(X\) is not full rank. Here, SVD provides a more numerically stable solution (generally resistant to say: rounding computational errors), while also handling rank deficiency more easily than the original method (because of the squaring). Now, trying to find the minimum, we follow the same procedure as we previously did when calculating the Normal Equation, therefore:</p>
 
 		  
 
+
+		  
 		  
 		
       </div>
