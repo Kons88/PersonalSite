@@ -355,12 +355,13 @@
 		$$ y=X\beta+\epsilon $$
 		<p>where:</p>
 		<ul>
-		  <li><em>X</em> is the <em>n</em> &times; (<em>p</em> + 1) design matrix with the first column representing the intercept (thus it's full of ones).</li>
+		  <li><em>X</em> is the <em>n</em> &times; (<em>p</em> + 1) design matrix with the first column representing the intercept (which is full of ones). </li>
   	      <li>&beta; is the coefficient vector.</li>
   		  <li>&epsilon; is the vector of random error terms.</li>
 		</ul>
-
-		<p>Some assumptions which we make, are that:</p>
+		</br>
+		
+		<p>Some assumptions which we make for the well-conditioned experiments, are that:</p>
 
 		<ol type="a">
 		  <li><em>X</em> has full column rank, meaning that no column of <em>X</em> is an exact linear combination of other columns and therefore <em>X</em><sup>T</sup><em>X</em> can be inverted and is positive definite, making &beta;&#770; unique.</li>
@@ -369,6 +370,7 @@
 		  <li>Errors are normally distributed, so &epsilon; ~ <em>N</em>(0, &sigma;<sup>2</sup><em>I</em>), which means that &beta;&#770; is also normal (though for large enough datasets it means less than the other assumptions).</li>
 		</ol>
 
+		<p>Later on we also check what happens when the desig matrix is ill-conditioned.</p>
 		<p>Generally what we want to find is the coefficient vector of &beta; which shall minimize the sum of squared residuals, or in other words:</p>
 
 		<p style="text-align: center;">&beta;&#770; = arg min<sub>&beta;</sub> ||<em>y</em> &minus; <em>X</em>&beta;||<sub>2</sub><sup>2</sup></p>
@@ -389,10 +391,12 @@
 
 		<p style="text-align: center;"><em>J</em>(&beta;) = ||<em>y</em> &minus; <em>X</em>&beta;||<sub>2</sub><sup>2</sup> = (<em>y</em> &minus; <em>X</em>&beta;)<sup>T</sup>(<em>y</em> &minus; <em>X</em>&beta;) = <em>y</em><sup>T</sup><em>y</em> &minus; 2&beta;<sup>T</sup><em>X</em><sup>T</sup><em>y</em> + &beta;<sup>T</sup><em>X</em><sup>T</sup><em>X</em>&beta;</p>
 		
-		  
+
+
+		
       </div>
       <div class="modal-footer">
-        <a href="web_scraping.zip" download class="download-button">Download Code</a>
+        <a href="OLS.zip" download class="download-button">Download Code</a>
       </div>
     </div>
   </div>
