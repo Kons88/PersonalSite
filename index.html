@@ -696,7 +696,7 @@
 
 		<ul>
 		  <li>Batch Gradient Descent as well as Coordinate Descent did not converge. As the design matrix became more and more collinear, they struggled to get to an accurate solution and eventually reached the maximum number of iterations.</li>
-		  <li>QR and SVD Decompositions performed the best out of all, keeping accuracy as best as they could.</li>
+			  <li>QR and SVD Decompositions performed the best out of all, keeping accuracy as best as they could.</li>
 		  <li>Normal Equation and Cholesky started off nicely, but as conditions worsened, so did their results.</li>
 		  <li>Momentum Gradient Descent stayed approximately at the same level of accuracy no matter how ill-conditioned the matrix got.</li>
 		</ul>
@@ -740,7 +740,62 @@
 		  <figcaption>Runtime vs. conditioning.</figcaption>
 		</figure>
 
+		<p>So what could be gathered from these charts?</p>
 
+		<ul>
+		  <li>All closed-form solvers are insensitive to the conditioning number and go fast in ill-conditioned matrices as well.</li>
+		  <li>Normal Equation and Cholesky were the two fastest procedures in both well and ill-conditioned design matrices, no matter if the number of observations were increasing, they were the best.</li>
+		  <li>In well-conditioned data, SVD and QR Decompositions were \(8x\) and \(13x\) slower at \(n = 200000\) and around \(11x\) slower at \(p = 300\) than the previous two.</li>
+		  <li>Naturally all iterative methods were slower on well-conditioned data against closed-form solutions. However as either the number of observations, or the number of parameters grew geometrically, Batch GD, Momentum GD and Coordinate Descent at times surpassed QR and SVD in speed.</li>
+		  <li>In ill-conditioned design matrices, they seem to be struggling to converge given the number of iterations and therefore take more time to reach any result (if they don&rsquo;t diverge that is).</li>
+		</ul>
+
+		</br>
+
+		<h3>4.3. Memory</h3>
+
+		<p>Memory was measured by using <code>tracemalloc</code> and it noted the peak additional allocation on top of the design matrix \(X\) during one run. Here are the results of that experiment:</p>
+
+		<!-- Two charts side by side, same size (they stack automatically on narrow screens) -->
+		<div class="chart-row">
+
+		  <figure class="chart-figure">
+		    <a href="Memory_n.png" target="_blank" rel="noopener" title="Click to open full size">
+		      <img src="Memory_n.png"
+		           alt="Log-log line chart of peak memory in MB versus number of samples n for p = 5 features across the nine solvers"
+		           class="chart-img">
+		    </a>
+		    <figcaption>Peak Memory vs. Dataset Size (\(p = 5\)).</figcaption>
+		  </figure>
+
+		  <figure class="chart-figure">
+		    <a href="Memory_p.png" target="_blank" rel="noopener" title="Click to open full size">
+		      <img src="Memory_p.png"
+		           alt="Log-log line chart of peak memory in MB versus number of features p for n = 5,000 observations across the nine solvers"
+		           class="chart-img">
+		    </a>
+		    <figcaption>Peak Memory vs. Number of Features (\(n = 5,000\) observations).</figcaption>
+		  </figure>
+
+		</div>
+
+		<p>What can be seen from this run?</p>
+
+		<ul>
+		  <li>Cholesky and Normal Equation need very little memory initially, but their memory consumption increases significantly as the number of parameters grow.</li>
+		  <li>SVD, Batch Gradient Descent and Momentum Gradient Descent end up consuming around 12MB. as the matrix grows either in observations or the number of parameters.</li>
+		  <li>Also QR Decomposition goes off the charts as the matrix becomes bigger.</li>
+		  <li>Stochastic Gradients Descent shows almost constant consumption of memory.</li>
+		  <li>Coordinate Descent and Mini-Batch Gradient Descent maintain relatively low memory consumption, even as the number of parameters increases.</li>
+		</ul>
+
+		</br>
+
+		<h2>5. Conclusion</h2>
+
+		<p>In conclusion, this experiment is demonstrating that the fastest algorithm, the most accurate algorithm and the most reliable algorithm are not necessarily the same algorithm.</p>
+
+		<p>As it showed, in practice Cholesky or the Normal Equation are best suited for large, well-conditioned problems, while QR is the robust trusty default method that one can rely on if all else fails, and SVD is the safe choice under severe ill-conditioning of the design matrix.</p>
 
 		  
 
