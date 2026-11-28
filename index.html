@@ -359,7 +359,7 @@
 		  <li>\(\beta\) is the coefficient vector.</li>
 		  <li>\(\varepsilon\) is the vector of random error terms.</li>
 		</ul>
-
+	    </br>
 		<p>Some assumptions which we make for the well-conditioned experiments, are that:</p>
 
 		<ol type="a">
@@ -380,7 +380,7 @@
 		<h2>3. Solution Methods</h2>
 
 		<p>The first four methods below are closed-form, meaning that they arrive at the solution of \(\hat{\beta}\) exactly, while the next five are iterative methods, which start at a \(\beta = 0\) and hopefully converge to an optimal, unique solution.</p>
-
+		</br>
 		<h3>3.1. Normal Equation</h3>
 
 		<p>As it was stated above, in order to find the optimal solution, we need to minimize the following objective function:</p>
@@ -394,7 +394,7 @@
 		<p>This result is possible because \(X^T X\) is invertible, according to our assumptions above. It is known as &ldquo;normal&rdquo; because the residual vector is orthogonal (and so normal) to every column of \(X\). This can be seen if we re-write the result above in the following manner: \(X^T(y - X\hat{\beta}) = 0\). As the inversion is quite costly, algorithms usually avoid it and instead solve \(X^T X\beta = X^T y\) directly.</p>
 
 		<p>In general, this is the simplest solution to implement and interpret, as it has no hyperparameters, like iterative methods do. Having said that, the inverse can be a bit of a bother numerically speaking and especially if our data are ill-formed (if say, the columns are linearly dependent, which they aren&rsquo;t in our examples). Furthermore, if we have \(k = p + 1\) number of columns and \(n\) number of rows in our design matrix, then \(X^T X\) is a \(k \times k\) matrix, whose entries are inner products of two columns which have length \(n\). So in total we have got \(k^2\) entries with \(n\) operations each and thus, the computational cost rises to \(O(nk^2)\) in order to form \(X^T X\) and \(O(k^3)\) to invert it and so, in total \(O(nk^2 + k^3)\), which can get quite troublesome as \(n\) or \(p\) grows.</p>
-
+	    </br>
 		<h3>3.2. Singular Value Decomposition (SVD)</h3>
 
 		<p>As an alternative to solving the Normal Equation, Singular Value Decomposition (SVD) is a mathematical technique which breaks (or decomposes) a matrix into a product of three matrices like so:</p>
@@ -411,7 +411,41 @@
 
 		<p>Why would one make such a separation? It is done to simplify a couple troubles cause mainly by the term \(X^T X\), which becomes especially troublesome when \(X\) is not full rank. Here, SVD provides a more numerically stable solution (generally resistant to say: rounding computational errors), while also handling rank deficiency more easily than the original method (because of the squaring). Now, trying to find the minimum, we follow the same procedure as we previously did when calculating the Normal Equation, therefore:</p>
 
-		  
+		$$J(\beta) = \|y - U\Sigma V^T \beta\|_2^2 = (y - U\Sigma V^T \beta)^T (y - U\Sigma V^T \beta)$$
+
+		<p>Knowing that \((ABC)^T = C^T B^T A^T\), we have:</p>
+
+		$$J(\beta) = (y^T - \beta^T V \Sigma^T U^T)(y - U\Sigma V^T \beta) =$$
+		$$= y^T y - y^T U\Sigma V^T \beta - \beta^T V \Sigma^T U^T y + \beta^T V \Sigma^T U^T U\Sigma V^T \beta =$$
+		$$= y^T y - 2\beta^T V \Sigma^T U^T y + \beta^T V \Sigma^T \Sigma V^T \beta$$
+
+		<p>Taking the first derivative and equating it to zero, we get:</p>
+
+		$$\nabla_\beta J(\beta) = 0 \Rightarrow -2V\Sigma^T U^T y + 2V\Sigma^T \Sigma V^T \beta = 0 \Rightarrow V\Sigma^T \Sigma V^T \beta = V\Sigma^T U^T y$$
+
+		<p>However, \(V\) is an orthogonal matrix, so if we multiply both sides by \(V^T\), we get:</p>
+
+		$$\Sigma^T \Sigma V^T \beta = \Sigma^T U^T y$$
+
+		<p>Now, for every nonzero singular value, we have:</p>
+
+		$$V^T \beta = (\Sigma^T \Sigma)^+ \Sigma^T U^T y \Rightarrow \beta = V(\Sigma^T \Sigma)^+ \Sigma^T U^T y$$
+
+		<p>But \((\Sigma^T \Sigma)^+ \Sigma^T = \Sigma^+\), so:</p>
+
+		$$\boxed{\hat{\beta} = V\Sigma^+ U^T y}$$
+
+		<p>Computational complexity is of the same order as in the Normal Equation above, but with a larger constant. SVD is one of the most known methods to compute the pseudo-inverse, making it very useful when predictors are linearly dependent. However it is quite computationally expensive for the RAM as it decomposes and stores three matrices. Therefore if our data are well-conditioned, then this becomes an inferior and unnecessarily expensive method to use.</p>
+
+		</br>
+
+		<h3>3.3. QR Decomposition</h3>
+
+		<p>Yet another method to solve the linear least squares problem, which is similar to SVD, because it breaks the design matrix into a new combination of matrices, is the so-called QR decomposition. What it does is it separates the original matrix \(X\) into a product between an orthonormal matrix \(Q\) and an upper triangular matrix \(R\), like so:</p>
+
+		$$X = QR$$
+
+		<p>where:</p> 
 
 
 		  
