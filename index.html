@@ -336,7 +336,34 @@
     </div>
   </div>
 
+  <div id="modal3" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal2-title">
+    <div class="modal-content">
+      <button type="button" class="close" aria-label="Close">&times;</button>
+      <h2 class="modal-title" id="modal2-title">Computational Methods for Ordinary Least Squares</h2>
+      <div class="modal-body">
+        <hr style="margin-bottom: 0.5em;" />
+		<h2 style="margin-top: 0.5em;">Abstract</h2>
+        <p>In an attempt to find the fastest and most memory-efficient computational approach for Ordinary Least Squares (OLS), we run and compare nine solvers in total (four closed-form and five iterative) up against differently formed, synthetic, normally distributed datasets (which either hold the number of parameters fixed while increasing the number of observations, or vice versa). Among these methods, and on well-conditioned data, the Normal Equation and Cholesky solver were the best choices overall however, when tested on ill-conditioned matrices, methods like SVD, or QR decomposition shine through and lose far fewer digits in accuracy than other methods. Naturally, almost all iterative methods were slower, as expected for a full rank design matrix however since with SGD and Mini-Batch need only one row (or batch) at a time, they can handle data cannot fit in a computer’s memory. In conclusion there is no best method among them, but each method has its value in differing scenarios.</p>
+		<hr />
+		<hr />
 
+		<h2>1. Introduction</h2>
+		<p>When compared to other regressions, Linear Regression’s estimator has fairly simple (and not to mention, closed-form) equations for estimating its coefficients and although they all come to the same solution (when they do not diverge in iterative methods), some methods are better than others when they are put through a computer, especially when time and the cost of memory are of paramount significance. Here is a comparison of nine such solvers who estimate the parameters across varying datasets both in the number of observations, as well as features.</p>
+
+		<h2>2. The Linear Regression Model</h2>
+		<p>All nine methods fit the same model, whose general form is the following:</p>
+		$$ y=X\beta+\epsilon $$
+		<p>where:</p>
+		
+		  
+      </div>
+      <div class="modal-footer">
+        <a href="web_scraping.zip" download class="download-button">Download Code</a>
+      </div>
+    </div>
+  </div>
+	
+	
   <div id="modal5" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal5-title">
     <div class="modal-content">
       <button type="button" class="close" aria-label="Close">&times;</button>
