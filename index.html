@@ -575,7 +575,7 @@
 
 		$$J_B(\beta) = \frac{1}{2b}\|y_B - X_B\beta\|_2^2 = \frac{1}{2b}(y_B - X_B\beta)^T(y_B - X_B\beta)$$
 
-		<p>Taking the gradient with respect to \(\beta\), gives us:</p>
+			<p>Taking the gradient with respect to \(\beta\), gives us:</p>
 
 		$$\nabla_\beta J_B(\beta) = \frac{1}{b}X_B^T(X_B\beta - y_B)$$
 
@@ -602,6 +602,36 @@
 		<h3>3.8. Gradient Descent with Momentum</h3>
 
 		<p>Another iterative approach is the Gradient Descent with Momentum. Unlike the previously discussed Gradient Descent methods, it softens the oscillation between steep ravines of the loss function, by taking into account the direction of recent gradients. In essence it give memory to the method, by keeping a velocity vector which tells the procedure how fast or slow it can move. Its (scaled) objective function is the same as before:</p>
+
+		$$J(\beta) = \frac{1}{2n}\|y - X\beta\|_2^2 = \frac{1}{2n}(y - X\beta)^T(y - X\beta)$$
+
+		<p>While the gradient of it is:</p>
+
+		$$\nabla_\beta J(\beta) = \frac{1}{n}X^T(X\beta - y)$$
+
+		<p>This time however, a velocity vector is introduced, along with a momentum hyperparameter \(\gamma \in [0, 1)\), which determines how much information from previous updates is retained (so if for instance it has a value of 0.7, then 70% of information is retained). Thus our momentum term update is formulated like so:</p>
+
+		$$v^{(k+1)} = \gamma v^{(k)} + a\nabla_\beta J(\beta^{(k)}) = \gamma v^{(k)} + \frac{a}{n}X^T(X\beta^{(k)} - y)$$
+
+		<p>Here \(2(1 + \gamma)/\lambda_{\max} > a > 0\). And then, the model parameters are updated like this:</p>
+
+		$$\beta^{(k+1)} = \beta^{(k)} - v^{(k+1)} = \beta^{(k)} - \gamma v^{(k)} - \frac{a}{n}X^T(X\beta^{(k)} - y)$$
+
+		<p>Notice that if \(\gamma = 0\), then this update reverts back to the Gradient Descent (but why do that at all if one wants to perform this method?). The general form of its algorithm is as follows:</p>
+
+		<ol>
+		  <li>Choose Initial values for the coefficients \(\beta^{(0)} = 0\) and \(v^{(0)} = 0\), the learning rate \(a\), a tolerance threshold \(\varepsilon\), the momentum coefficient \(\gamma\), and a maximum number of iterations.</li>
+		  <li>Calculate the predictions \(X\beta^{(k)}\).</li>
+		  <li>Calculate the (negative) residuals \(X\beta^{(k)} - y\).</li>
+		  <li>Compute the gradient \(\nabla_\beta J(\beta^{(k)})\).</li>
+		  <li>Update the velocity vector \(v^{(k+1)} = \gamma v^{(k)} + a\nabla_\beta J(\beta^{(k)})\).</li>
+		  <li>Update the coefficients \(\beta^{(k+1)} = \beta^{(k)} - v^{(k+1)}\).</li>
+		  <li>Check for convergence and stop if it is below the threshold \(\varepsilon\), or if it exceeded the maximum number of iterations, otherwise go back to step 2.</li>
+		</ol>
+
+		<p>This method could fit any of the previous three at the cost of more hyperparameters and more usage of memory due to the new velocity vector. In general, choosing among these gradient descent variants comes down to balancing computational cost, gradient noise, and convergence speed and no method is perfect in and of itself.</p>
+
+
 
 
 		  
