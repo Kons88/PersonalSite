@@ -354,6 +354,40 @@
 		<p>All nine methods fit the same model, whose general form is the following:</p>
 		$$ y=X\beta+\epsilon $$
 		<p>where:</p>
+		<ul>
+		  <li><em>X</em> is the <em>n</em> &times; (<em>p</em> + 1) design matrix with the first column representing the intercept (thus it's full of ones).</li>
+  	      <li>&beta; is the coefficient vector.</li>
+  		  <li>&epsilon; is the vector of random error terms.</li>
+		</ul>
+
+		<p>Some assumptions which we make, are that:</p>
+
+		<ol type="a">
+		  <li><em>X</em> has full column rank, meaning that no column of <em>X</em> is an exact linear combination of other columns and therefore <em>X</em><sup>T</sup><em>X</em> can be inverted and is positive definite, making &beta;&#770; unique.</li>
+		  <li>When talking about exogeneity, <em>E</em>[&epsilon; | <em>X</em>] = 0, which means that nothing left out of the model is systematically related to the features which are included, and so, &beta;&#770; is unbiased.</li>
+		  <li>Var(&epsilon;) = &sigma;<sup>2</sup><em>I</em>, which means that there is no correlation between errors, but also that the variance between them is the same for every observation (so they are homoscedastic).</li>
+		  <li>Errors are normally distributed, so &epsilon; ~ <em>N</em>(0, &sigma;<sup>2</sup><em>I</em>), which means that &beta;&#770; is also normal (though for large enough datasets it means less than the other assumptions).</li>
+		</ol>
+
+		<p>Generally what we want to find is the coefficient vector of &beta; which shall minimize the sum of squared residuals, or in other words:</p>
+
+		<p style="text-align: center;">&beta;&#770; = arg min<sub>&beta;</sub> ||<em>y</em> &minus; <em>X</em>&beta;||<sub>2</sub><sup>2</sup></p>
+
+		<p>And this is a convex quadratic for &beta; with a gradient of 2<em>X</em><sup>T</sup>(<em>X</em>&beta; &minus; <em>y</em>) and a positive definite Hessian of 2<em>X</em><sup>T</sup><em>X</em> (for scaling reasons, the iterative methods divide these two by 2<em>n</em>, but the minimizer remains unchanged). Therefore there is a unique solution at the minimum and the only difference between the nine methods is how they approach the minimizer.</p>
+
+		<hr>
+
+		<h2>3. Solution Methods</h2>
+
+		<p>The first four methods below are closed-form, meaning that they arrive at the solution of &beta;&#770; exactly, while the next five are iterative methods, which start at a &beta; = 0 and hopefully converge to an optimal, unique solution.</p>
+
+		<hr>
+
+		<h3>3.1. Normal Equation</h3>
+
+		<p>As it was stated above, in order to find the optimal solution, we need to minimize the following objective function:</p>
+
+		<p style="text-align: center;"><em>J</em>(&beta;) = ||<em>y</em> &minus; <em>X</em>&beta;||<sub>2</sub><sup>2</sup> = (<em>y</em> &minus; <em>X</em>&beta;)<sup>T</sup>(<em>y</em> &minus; <em>X</em>&beta;) = <em>y</em><sup>T</sup><em>y</em> &minus; 2&beta;<sup>T</sup><em>X</em><sup>T</sup><em>y</em> + &beta;<sup>T</sup><em>X</em><sup>T</sup><em>X</em>&beta;</p>
 		
 		  
       </div>
