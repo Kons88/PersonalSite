@@ -80,7 +80,7 @@ function closeModal(modal) {
   }, 300); // wait for the fade-out transition
 }
 
-document.querySelectorAll('.project-link').forEach(link => {
+document.querySelectorAll('.project-link[data-modal]').forEach(link => {
   link.addEventListener('click', function (e) {
     e.preventDefault();
     const modal = document.getElementById(this.getAttribute('data-modal'));
